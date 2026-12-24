@@ -10,8 +10,8 @@ Waveshare IT8951 e-paper panel (reference: 9.7", 1200×825) connected to a Raspb
 
 This is an unofficial community project, not affiliated with TRMNL or Waveshare.
 
-> Status: implemented and tested against a simulated panel. The hardware path was verified
-> with the [smoke test](docs/hardware-smoke-test.md); the container hasn't run on the Pi yet.
+> Status: v1.0.0 runs on a Raspberry Pi 3 with the reference panel. Tests run
+> against a simulated panel; the [smoke test](docs/hardware-smoke-test.md) checks a new setup.
 > Docs: [requirements](docs/requirements.md), [design](docs/design.md),
 > [configuration](docs/configuration.md), [decisions (ADRs)](docs/adr/README.md).
 

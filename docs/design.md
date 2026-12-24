@@ -1,6 +1,6 @@
 # Design
 
-Status: **implemented** (not yet run on hardware as a service). Implements [requirements.md](requirements.md). Configuration reference: [configuration.md](configuration.md).
+Status: **implemented**, running on the reference hardware since v1.0.0. Implements [requirements.md](requirements.md). Configuration reference: [configuration.md](configuration.md).
 This document describes *how* the system works. The reasons behind decisions are in the [ADRs](adr/README.md).
 
 ## 1. Overview
