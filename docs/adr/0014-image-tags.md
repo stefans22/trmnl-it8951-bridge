@@ -1,6 +1,6 @@
 # 0014. CI triggers and image tags: `latest` from main, PRs build only
 
-- Status: Accepted (supersedes the tagging part of [0012](0012-arm64-ghcr.md))
+- Status: Accepted (supersedes the tagging part of [0012](0012-arm64-ghcr.md)); releases added in [0016](0016-semantic-release.md)
 - Date: 2026-11-15
 
 ## Context

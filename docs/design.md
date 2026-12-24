@@ -1,6 +1,6 @@
 # Design
 
-Status: **implemented** (v0.1.0, not yet run on hardware as a service). Implements [requirements.md](requirements.md). Configuration reference: [configuration.md](configuration.md).
+Status: **implemented** (not yet run on hardware as a service). Implements [requirements.md](requirements.md). Configuration reference: [configuration.md](configuration.md).
 This document describes *how* the system works. The reasons behind decisions are in the [ADRs](adr/README.md).
 
 ## 1. Overview
@@ -364,9 +364,10 @@ Coverage target: ≥ 90 % excluding `driver/transport.py`.
 flowchart LR
     T[push to main / PR] --> L["lint<br/>ruff check, ruff format --check,<br/>mypy, hadolint"]
     T --> U["test<br/>pytest + coverage"]
-    L --> B["build linux/arm64<br/>buildx (native arm64 runner,<br/>QEMU fallback)"]
-    U --> B
-    B -->|"main: latest"| R[(ghcr.io/stefans22/trmnl-it8951-bridge)]
+    L --> REL["release (main only)<br/>python-semantic-release:<br/>bump, changelog, tag, GitHub release"]
+    U --> REL
+    REL --> B["build linux/arm64<br/>buildx (native arm64 runner,<br/>QEMU fallback)"]
+    B -->|"main: latest<br/>release: X.Y.Z, X.Y, X"| R[(ghcr.io/stefans22/trmnl-it8951-bridge)]
     B -.->|PR: build only| X[no push]
 ```
 

@@ -88,3 +88,22 @@ omit = ["*/driver/transport.py", "*/__main__.py"]
 show_missing = true
 skip_covered = true
 fail_under = 90
+
+# --------------------------------------------------------------------------- #
+# Releases from Conventional Commits on main (ADR 0016). CI runs `semantic-release version`.
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
+tag_format = "v{version}"
+commit_message = "chore(release): {version}"
+# Keep uv.lock's copy of the project version in sync; uv is on the CI runner.
+build_command = "uv lock"
+assets = ["uv.lock"]
+allow_zero_version = false
+
+[tool.semantic_release.branches.main]
+match = "main"
+prerelease = false
+
+[tool.semantic_release.changelog.default_templates]
+changelog_file = "CHANGELOG.md"

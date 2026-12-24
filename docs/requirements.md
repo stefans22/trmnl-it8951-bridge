@@ -1,6 +1,6 @@
 # Requirements
 
-Status: **agreed**; implemented in v0.1.0.
+Status: **agreed**; implemented in v1.0.0.
 Companion documents: [design.md](design.md), [../README.md](../README.md) (host setup).
 
 ## 1. Purpose
@@ -105,7 +105,7 @@ flowchart LR
 | NFR-4 | **Panel care:** the VCOM is always applied. A full refresh cadence prevents ghosting buildup. The panel is cleared on shutdown. |
 | NFR-5 | **Security:** runs as a non-root user with only the SPI and GPIO devices mapped (no `--privileged`). Push bodies are limited in size (default 10 MB). |
 | NFR-6 | **Quality gates:** linting, type checking and unit tests run in CI on every push and PR. Everything except the low-level SPI/GPIO access is testable without hardware. |
-| NFR-7 | **Build:** CI builds the `linux/arm64` image, pushes it to GHCR as `latest` on every push to `main` ([ADR 0014](adr/0014-image-tags.md)). PRs build but don't push; other branches run CI only through PRs. |
+| NFR-7 | **Build:** CI builds the `linux/arm64` image, pushes it to GHCR as `latest` on every push to `main` ([ADR 0014](adr/0014-image-tags.md)) and as `X.Y.Z`/`X.Y`/`X` when that push cuts a release ([ADR 0016](adr/0016-semantic-release.md)). PRs build but don't push; other branches run CI only through PRs. |
 | NFR-8 | **Documentation:** README (overview, host setup, quick start), `docs/requirements.md`, `docs/design.md`, `docs/configuration.md` (generated or kept in sync with the config model), and an API reference. |
 
 ## 6. Out of scope

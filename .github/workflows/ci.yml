@@ -46,8 +46,40 @@ jobs:
           name: coverage
           path: coverage.xml
 
-  image:
+  # Conventional Commits on main decide whether a release is cut (ADR 0016).
+  # Tags pushed with GITHUB_TOKEN don't start workflows, so the image job below builds the release.
+  release:
     needs: [lint, test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      # Don't release commits that landed on main after the one this run tested.
+      - run: git reset --hard ${{ github.sha }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.8"
+      - run: uvx --from python-semantic-release==10.7.0 semantic-release version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The version tag on HEAD: new from this run, or pushed by hand (v1.0.0). Empty if none.
+      - id: tag
+        run: echo "tag=$(git tag --points-at HEAD --list 'v*' | head -n1)" >> "$GITHUB_OUTPUT"
+
+  image:
+    needs: [lint, test, release]
+    # Runs when release is skipped (PRs) but not when it failed.
+    if: ${{ !failure() && !cancelled() }}
     # Native arm64 runner (ADR 0012). If it is not available for this repository,
     # use ubuntu-24.04: the QEMU step below makes the arm64 build work there too (slower).
     runs-on: ubuntu-24.04-arm
@@ -56,6 +88,9 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The release commit (version bumped in pyproject.toml) when there is one.
+          ref: ${{ needs.release.outputs.tag || github.sha }}
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/metadata-action@v5
@@ -63,9 +98,13 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           flavor: latest=false
-          # main -> latest (ADR 0014); PR images are built as pr-N but never pushed.
+          # main -> latest (ADR 0014), releases -> X.Y.Z, X.Y, X (ADR 0016);
+          # PR images are built as pr-N but never pushed.
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=semver,pattern={{version}},value=${{ needs.release.outputs.tag }},enable=${{ needs.release.outputs.tag != '' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.tag }},enable=${{ needs.release.outputs.tag != '' }}
+            type=semver,pattern={{major}},value=${{ needs.release.outputs.tag }},enable=${{ needs.release.outputs.tag != '' }}
             type=ref,event=pr
           labels: |
             org.opencontainers.image.title=trmnl-it8951-bridge

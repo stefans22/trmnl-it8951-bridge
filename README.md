@@ -10,7 +10,7 @@ Waveshare IT8951 e-paper panel (reference: 9.7", 1200×825) connected to a Raspb
 
 This is an unofficial community project, not affiliated with TRMNL or Waveshare.
 
-> Status: v0.1.0 implemented and tested against a simulated panel. The hardware path was verified
+> Status: implemented and tested against a simulated panel. The hardware path was verified
 > with the [smoke test](docs/hardware-smoke-test.md); the container hasn't run on the Pi yet.
 > Docs: [requirements](docs/requirements.md), [design](docs/design.md),
 > [configuration](docs/configuration.md), [decisions (ADRs)](docs/adr/README.md).
@@ -119,4 +119,4 @@ EPD_PANEL__VCOM=-1.5 EPD_PANEL__DRIVER=fake EPD_STORAGE__DATA_DIR=.data \
 curl -X POST --data-binary @dashboard.png http://localhost:8080/api/image
 ```
 
-The image is built in GitHub Actions for `linux/arm64` and published to `ghcr.io/stefans22/trmnl-it8951-bridge` ([workflow](.github/workflows/ci.yml)). Every push to `main` publishes `latest`; pull requests build the image without publishing it. Other branches only run CI through a pull request. To build it locally, use `docker buildx build --platform linux/arm64 .` (needs QEMU/binfmt on non-ARM hosts).
+The image is built in GitHub Actions for `linux/arm64` and published to `ghcr.io/stefans22/trmnl-it8951-bridge` ([workflow](.github/workflows/ci.yml)). Every push to `main` publishes `latest`. Releases are cut automatically from [Conventional Commits](https://www.conventionalcommits.org/) on `main` and also publish `X.Y.Z`, `X.Y` and `X` ([ADR 0016](docs/adr/0016-semantic-release.md), [changelog](CHANGELOG.md)); pull requests build the image without publishing it. Other branches only run CI through a pull request. To build it locally, use `docker buildx build --platform linux/arm64 .` (needs QEMU/binfmt on non-ARM hosts).
