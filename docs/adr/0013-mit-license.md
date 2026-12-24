@@ -5,7 +5,7 @@
 
 ## Context
 
-The project needs a license. The IT8951 driver is a re-implementation of the protocol, written with the Waveshare sources as reference, not a copy of their code. The vendor bundle in `docs/waveshare/` is reference material and isn't shipped in the image.
+The project needs a license. The IT8951 driver is a re-implementation of the protocol, written with the Waveshare sources as reference, not a copy of their code. The vendor sources are reference material only: they aren't in the repository or the image.
 
 ## Decision
 

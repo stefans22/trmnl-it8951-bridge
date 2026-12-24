@@ -24,11 +24,8 @@ build/
 .idea/
 .DS_Store
 
-# Waveshare vendor bundle: keep only what is useful as reference
-# (the Raspberry Pi C driver, readmes and the wiki PDF).
-docs/waveshare/IT8951-ePaper/STM32/
-docs/waveshare/IT8951-ePaper/Raspberry/pic/
-docs/waveshare/*.webarchive
+# Waveshare vendor bundle: local reference only, not redistributed
+docs/waveshare/
 
 # Local development diary (not shared)
 docs/development-diary.md

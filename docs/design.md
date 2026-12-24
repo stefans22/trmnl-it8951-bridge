@@ -189,7 +189,7 @@ classDiagram
     Transport <|.. RecordingTransport
 ```
 
-**Protocol** (ported from `docs/waveshare/IT8951-ePaper/Raspberry/lib/e-Paper/EPD_IT8951.c`):
+**Protocol** (ported from `Raspberry/lib/e-Paper/EPD_IT8951.c` in [Waveshare IT8951-ePaper](https://github.com/waveshareteam/IT8951-ePaper)):
 
 - SPI mode 0, MSB first, 16-bit words sent big-endian.
 - Each transaction: wait until HRDY is high → CS low → preamble word (`0x6000` command, `0x0000` write data, `0x1000` read data) → wait HRDY → payload → CS high. Reads send one dummy word before the data.
@@ -334,7 +334,7 @@ sequenceDiagram
     ├── configuration.md
     ├── hardware-smoke-test.md
     ├── adr/                     # architecture decision records
-    └── waveshare/               # vendor reference (not shipped)
+    └── waveshare/               # vendor reference, local only (git-ignored)
 ```
 
 ## 5. Testing strategy

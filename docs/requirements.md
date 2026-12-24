@@ -40,7 +40,7 @@ flowchart LR
 | ID | Constraint |
 |----|-----------|
 | C-1 | Runs on a Raspberry Pi 3 (1 GB RAM, 4× Cortex-A53) with a **64-bit** OS. The image targets `linux/arm64`. |
-| C-2 | The panel is driven via the Waveshare IT8951 e-Paper HAT over **SPI** plus GPIO (RST, HRDY, CS). Reference material is in `docs/waveshare/`. |
+| C-2 | The panel is driven via the Waveshare IT8951 e-Paper HAT over **SPI** plus GPIO (RST, HRDY, CS). Reference: the vendor's [Waveshare IT8951-ePaper](https://github.com/waveshareteam/IT8951-ePaper) sources and the 9.7inch e-Paper HAT wiki (kept locally in `docs/waveshare/`, not in the repo). |
 | C-3 | The reference hardware is the **9.7" e-Paper HAT, 1200×825, 16 gray levels, IT8951 firmware/LUT `M841`**. Other IT8951 panels should work through configuration but are not tested. |
 | C-4 | Runs in a **trusted network**. No TLS, no user management. |
 | C-5 | Host prerequisites (SPI enabled, device permissions, Docker) are documented in the project README and can be assumed to be in place. |
