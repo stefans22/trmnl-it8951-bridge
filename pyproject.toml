@@ -1,6 +1,6 @@
 [project]
 name = "trmnl-it8951-bridge"
-version = "0.1.0"
+version = "1.0.0"
 description = "Show TRMNL HA add-on dashboards on a Waveshare IT8951 e-paper panel (push and pull, partial updates)."
 readme = "README.md"
 license = "MIT"
