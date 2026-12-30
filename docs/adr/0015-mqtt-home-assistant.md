@@ -1,6 +1,6 @@
 # 0015. MQTT client with Home Assistant discovery for status and commands
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-15
 
 ## Context
@@ -42,7 +42,7 @@ Option 2 with **aiomqtt**, off by default (`mqtt.enabled: false`).
 | `<discovery_prefix>/device/<device_id>/config` | out | yes | one device-based discovery payload: `device`, `origin` (name, `sw_version`) and `components` with all entities |
 | `<discovery_prefix>/status` | in | – | HA birth message; on `online` the discovery payload is re-published |
 
-`state` JSON: `state`, `current` (`source`, `hash`, `displayed_at`) or `null`, `since_full`, `counters`, `last_update`, `last_error` (`{at, message}` or `null`), `pull` (`last_success`, `last_error` as a string, `consecutive_failures`) or `null`. `uptime_s`, `config`, `display` and `pull.next_run` are left out so the payload only changes when something real happens.
+`state` JSON: `state`, `problem` (bool, see Problem below), `current` (`source`, `hash`, `displayed_at`) or `null`, `since_full`, `counters`, `last_update`, `last_error` (`{at, message}` or `null`), `pull` (`last_success`, `last_error` as a string, `consecutive_failures`) or `null`. `uptime_s`, `config`, `display` and `pull.next_run` are left out so the payload only changes when something real happens.
 
 ### Entities (all from the one `state` topic via `value_template`)
 
@@ -51,7 +51,7 @@ Each entity's `unique_id` is `<device_id>_<key>` (e.g. `trmnl_it8951_bridge_stat
 | Entity | Type | Notes |
 |---|---|---|
 | Status | `sensor` (enum) | `starting`, `idle`, `updating`, `recovering`, `error`, `stopped` (`WorkerState` in `state.py`) |
-| Problem | `binary_sensor` (`problem`) | on when `state == "error"` or `pull.consecutive_failures > 0` |
+| Problem | `binary_sensor` (`problem`) | `problem` from the state JSON: `state == "error"` or `pull.consecutive_failures >= 3` (one failed pull is a hiccup, not worth a notification) |
 | Last update | `sensor` (`timestamp`) | `current.displayed_at` |
 | Source | `sensor` | `push` / `pull` |
 | Partial updates since full refresh | `sensor` | diagnostic |

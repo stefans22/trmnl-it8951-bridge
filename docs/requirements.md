@@ -86,6 +86,7 @@ flowchart LR
 | FR-23 | `GET /` serves a small, dependency-free HTML status page that shows the current image and the status data, plus buttons for the manual actions (FR-19). |
 | FR-24 | Logs are written to stdout in a structured, line-oriented format with a configurable level. |
 | FR-25 | For debugging, the last *N* received images can optionally be kept unchanged in the data directory (configurable, default off). |
+| FR-26 | Optionally (default off), the service connects to an MQTT broker and appears in Home Assistant via MQTT discovery as a device with status, problem, last update, source and current image entities, and buttons for the manual actions (FR-19). A broker outage doesn't affect `/health` ([ADR 0015](adr/0015-mqtt-home-assistant.md)). |
 
 ### 4.4 Configuration
 

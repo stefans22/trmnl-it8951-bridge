@@ -20,6 +20,12 @@ pull:
   # url: http://homeassistant.local:10000/lovelace/0?viewport=1200x825&palette=gray-16  # no &dithering: it defeats partial refresh
   # interval_s: 600
 
+# mqtt:                  # Home Assistant device via MQTT discovery (README: "Home Assistant via MQTT")
+#   enabled: true
+#   host: homeassistant.local
+#   username: trmnl-bridge
+#   password: change-me
+
 # storage:
 #   keep_images: 20      # debugging: keep the last 20 received images in /data/images
 

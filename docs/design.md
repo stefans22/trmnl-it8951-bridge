@@ -26,6 +26,8 @@ flowchart TB
     WORKER --> STATE[("State store<br/>/data/state.json, current.png")]
     API["HTTP API<br/>/, /health, /api/status, /api/image/current.png"] --> STATE
     API -->|"refresh / clear"| MBOX
+    MQTT["MQTT client (optional)<br/>HA discovery, state, image"] -->|"refresh / clear"| MBOX
+    STATE --> MQTT
 ```
 
 ## 2. Technology choices
@@ -295,6 +297,46 @@ sequenceDiagram
     W->>P: sleep
 ```
 
+### 3.12 MQTT (`mqtt.py`)
+
+Optional (`mqtt.enabled`), decided in [ADR 0015](adr/0015-mqtt-home-assistant.md). An asyncio task next to the pull scheduler, using `aiomqtt`. It never touches the panel: commands go into the mailbox like the HTTP API's.
+
+| Topic (`<base>` = `trmnl-it8951-bridge/<device_id>`) | Direction | Retained | Content |
+|---|---|---|---|
+| `<base>/availability` | out | yes | `online` / `offline` (also the last will) |
+| `<base>/state` | out | yes | JSON subset of `/api/status` plus `problem` |
+| `<base>/image` | out | yes | PNG of the frame on the panel |
+| `<base>/cmd/refresh`, `<base>/cmd/clear` | in | must not be | full refresh / clear; retained messages are ignored |
+| `homeassistant/device/<device_id>/config` | out | yes | device-based discovery with all entities |
+| `homeassistant/status` | in | – | HA birth message, triggers re-publishing discovery |
+
+- Every `publish_interval_s` the task builds the state from `status_json()` and publishes it only if it changed (no uptime or config in it). The image is published when the current frame's hash changes, so a new frame reaches HA within about 2 s.
+- `problem` is true when the worker is in `error` or the last 3 pulls failed.
+- Connection errors are retried with backoff (1 s doubling to 60 s) and shown as `mqtt.connected` / `mqtt.last_error` in `/api/status`. On reconnect everything is published again. `/health` ignores MQTT.
+- On shutdown the task publishes `offline` before the worker stops; a crash or network loss leaves it to the broker's last will.
+
+```mermaid
+sequenceDiagram
+    participant M as MQTT client
+    participant B as Broker
+    participant H as Home Assistant
+    participant Q as Mailbox
+    M->>B: connect (last will: availability=offline)
+    M->>B: discovery config, availability=online (retained)
+    M->>B: subscribe cmd/#, homeassistant/status
+    B->>H: discovery → device + entities
+    loop every publish_interval_s
+        M->>B: state (if changed), image (if new frame)
+        B->>H: entity updates
+    end
+    H->>B: button press → cmd/refresh
+    B->>M: cmd/refresh
+    M->>Q: REFRESH_FULL
+    H->>B: homeassistant/status = online (HA restart)
+    B->>M: birth message
+    M->>B: discovery config again
+```
+
 ## 4. Project layout
 
 ```text
@@ -312,6 +354,7 @@ sequenceDiagram
 │   ├── runtime.py               # wires worker, mailbox, pull, status; submit()
 │   ├── app.py                   # FastAPI routes, auth, body limit
 │   ├── pull.py                  # pull scheduler with backoff/ETag
+│   ├── mqtt.py                  # MQTT client, Home Assistant discovery
 │   ├── pipeline.py              # decode, size policy, quantize, mirror/rotate, hash
 │   ├── geometry.py              # Rect, logical<->physical mapping, controller rotate codes
 │   ├── diff.py                  # tile diff -> rects

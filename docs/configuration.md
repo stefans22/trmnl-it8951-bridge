@@ -90,6 +90,25 @@ pull:
 | `backoff_max_s` | int | `900` | Upper bound for retry backoff. |
 | `on_start` | bool | `true` | Fetch right after startup. |
 
+### `mqtt` – Home Assistant via MQTT
+
+Publishes status and the current image, and takes refresh/clear commands, with Home Assistant MQTT discovery ([ADR 0015](adr/0015-mqtt-home-assistant.md), [design §3.12](design.md#312-mqtt-mqttpy)). Off by default.
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `enabled` | bool | `false` | Connect to the broker. Requires `host`. |
+| `host` | str \| null | `null` | Broker host name or IP, e.g. the Mosquitto add-on (`homeassistant.local`). |
+| `port` | int | `1883` | Broker port (usually `8883` with `tls`). |
+| `username` | str \| null | `null` | Broker user. |
+| `password` | secret \| null | `null` | Broker password. |
+| `tls` | bool | `false` | Use TLS, verified against the system CA store. |
+| `device_id` | str (`A-Z a-z 0-9 _ -`) | `trmnl_it8951_bridge` | Device and entity id prefix in Home Assistant. Change it when running more than one bridge. |
+| `base_topic` | str \| null | `null` | Topic prefix. Default: `trmnl-it8951-bridge/<device_id>`. |
+| `discovery_prefix` | str | `homeassistant` | Home Assistant's discovery prefix. |
+| `publish_interval_s` | float | `2` | How often the status is checked; it is only published when it changed. |
+
+Anyone who can publish to `<base_topic>/cmd/#` can refresh or clear the panel, whether or not `push.token` is set. Restrict that with broker credentials and ACLs.
+
 ### `server`
 
 | Key | Type | Default | Description |

@@ -14,6 +14,7 @@ from . import __version__
 from .config import Settings
 from .driver.base import Panel
 from .mailbox import Command, Mailbox
+from .mqtt import Mqtt
 from .pipeline import Frame, ImageRejectedError
 from .pull import Puller
 from .state import StateStore, Status
@@ -41,22 +42,30 @@ class Runtime:
         self.store = StateStore(storage.data_dir, storage.persist, storage.keep_images)
         self.worker = DisplayWorker(settings, panel, self.mailbox, self.store, self.status)
         self.puller = Puller(settings.pull, self.submit) if settings.pull.enabled else None
-        self._pull_task: asyncio.Task[None] | None = None
+        self.mqtt = (
+            Mqtt(settings.mqtt, self.status_json, self.command, lambda: self.worker.current)
+            if settings.mqtt.enabled
+            else None
+        )
+        self._tasks: list[asyncio.Task[None]] = []
 
     # -- lifecycle --------------------------------------------------------- #
 
     async def start(self) -> None:
         self.worker.start()
         if self.puller is not None:
-            self._pull_task = asyncio.create_task(self.puller.run(), name="pull")
+            self._tasks.append(asyncio.create_task(self.puller.run(), name="pull"))
+        if self.mqtt is not None:
+            self._tasks.append(asyncio.create_task(self.mqtt.run(), name="mqtt"))
         if not self.settings.push.enabled and self.puller is None:
             log.warning("push and pull are both disabled - the panel will only change via the API")
 
     async def stop(self) -> None:
-        if self._pull_task is not None:
-            self._pull_task.cancel()
+        # Before the worker stops, so MQTT can still publish "offline".
+        for task in self._tasks:
+            task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
-                await self._pull_task
+                await task
         await anyio.to_thread.run_sync(self.worker.stop)
 
     # -- inputs ------------------------------------------------------------ #
@@ -115,5 +124,6 @@ class Runtime:
             },
             "push": {"enabled": self.settings.push.enabled, "auth": self.settings.push.token is not None},
             "pull": self.puller.snapshot() if self.puller else None,
+            "mqtt": self.mqtt.snapshot() if self.mqtt else None,
             "config": self.settings.redacted(),
         }

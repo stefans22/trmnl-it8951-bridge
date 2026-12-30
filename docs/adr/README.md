@@ -22,5 +22,5 @@ New ADR: copy [template.md](template.md) to the next number.
 | [0012](0012-arm64-ghcr.md) | arm64-only image built in GitHub Actions, published to GHCR | Accepted |
 | [0013](0013-mit-license.md) | MIT license | Accepted |
 | [0014](0014-image-tags.md) | CI triggers and image tags: `latest` from main, PRs build only | Accepted |
-| [0015](0015-mqtt-home-assistant.md) | MQTT client with Home Assistant discovery for status and commands | Proposed |
+| [0015](0015-mqtt-home-assistant.md) | MQTT client with Home Assistant discovery for status and commands | Accepted |
 | [0016](0016-semantic-release.md) | Versions and releases with python-semantic-release | Accepted |
