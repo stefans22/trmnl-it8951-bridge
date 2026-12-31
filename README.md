@@ -7,6 +7,7 @@ Waveshare IT8951 e-paper panel (reference: 9.7", 1200×825) connected to a Raspb
 - **Push and pull:** the add-on can POST images to this service, and the service can fetch images from the add-on. Both can run at the same time.
 - **Partial updates:** only changed rectangles are refreshed, with a full refresh every *N* updates against ghosting.
 - **Status page, health endpoint and current image**, configured via a YAML file and/or environment variables.
+- **Home Assistant device via MQTT** (optional): status, problem sensor, current image and refresh/clear buttons, set up automatically through MQTT discovery.
 
 This is an unofficial community project, not affiliated with TRMNL or Waveshare.
 
@@ -86,6 +87,25 @@ On the Pi, in an empty directory:
 2. Optionally copy [`config.example.yaml`](config.example.yaml) to `config/config.yaml` for further settings. All settings are listed in [docs/configuration.md](docs/configuration.md).
 3. `docker compose up -d`, then open `http://<pi>:8080/` for the status page.
 
+## Home Assistant via MQTT
+
+Optional, needs Home Assistant 2024.11 or newer (tested with 2026.12.4). With a broker such as the Mosquitto add-on, the bridge shows up in Home Assistant as a device with:
+status, problem, last update, source and current image entities, diagnostics (partial updates since the last full refresh, last error), and *Full refresh* and *Clear* buttons. No YAML is needed in Home Assistant.
+
+1. In Home Assistant, create a user for the bridge (Settings → People → Users; the Mosquitto add-on accepts Home Assistant users), or add one in the Mosquitto add-on's `logins`.
+2. Enable MQTT in the bridge, e.g. in `compose.yaml`:
+
+   ```yaml
+   EPD_MQTT__ENABLED: "true"
+   EPD_MQTT__HOST: homeassistant.local
+   EPD_MQTT__USERNAME: trmnl-bridge
+   EPD_MQTT__PASSWORD: change-me
+   ```
+
+3. Restart the container. The device appears under Settings → Devices & services → MQTT. `/api/status` shows `mqtt.connected`.
+
+All settings: [configuration.md](docs/configuration.md#mqtt--home-assistant-via-mqtt). The buttons publish to `trmnl-it8951-bridge/<device_id>/cmd/…` and don't need `push.token`: whoever can publish there can refresh or clear the panel, so keep the broker behind credentials.
+
 ## HTTP API
 
 | Endpoint | Purpose |
@@ -94,7 +114,7 @@ On the Pi, in an empty directory:
 | `POST /api/refresh` | Full refresh of the current image |
 | `POST /api/clear` | Clear the panel to white |
 | `GET /health` | `200` when service and panel are OK, `503` while starting or on panel errors (not affected by the add-on being down) |
-| `GET /api/status` | Status as JSON: panel, current image, last update, counters, pull state, effective config (secrets masked) |
+| `GET /api/status` | Status as JSON: panel, current image, last update, counters, pull and MQTT state, effective config (secrets masked) |
 | `GET /api/image/current.png` | The image currently on the panel |
 | `GET /` | Status page with the current image and buttons for refresh/clear |
 | `GET /docs` | Interactive OpenAPI documentation |
@@ -119,4 +139,4 @@ EPD_PANEL__VCOM=-1.5 EPD_PANEL__DRIVER=fake EPD_STORAGE__DATA_DIR=.data \
 curl -X POST --data-binary @dashboard.png http://localhost:8080/api/image
 ```
 
-The image is built in GitHub Actions for `linux/arm64` and published to `ghcr.io/stefans22/trmnl-it8951-bridge` ([workflow](.github/workflows/ci.yml)). Every push to `main` publishes `latest`. Releases are cut automatically from [Conventional Commits](https://www.conventionalcommits.org/) on `main` and also publish `X.Y.Z`, `X.Y` and `X` ([ADR 0016](docs/adr/0016-semantic-release.md), [changelog](CHANGELOG.md)); pull requests build the image without publishing it. Other branches only run CI through a pull request. To build it locally, use `docker buildx build --platform linux/arm64 .` (needs QEMU/binfmt on non-ARM hosts).
+The image is built in GitHub Actions for `linux/arm64` and published to `ghcr.io/stefans22/trmnl-it8951-bridge` ([workflow](.github/workflows/ci.yml)). Every push to `main` publishes `latest`. Releases are cut automatically from [Conventional Commits](https://www.conventionalcommits.org/) on `main` and also publish `X.Y.Z`, `X.Y` and `X` ([ADR 0016](docs/adr/0016-semantic-release.md), [changelog](CHANGELOG.md)); pull requests from branches of this repository publish `pr-N` for testing, pull requests from forks only build ([ADR 0017](docs/adr/0017-pr-images.md)). Other branches only run CI through a pull request. To build it locally, use `docker buildx build --platform linux/arm64 .` (needs QEMU/binfmt on non-ARM hosts).

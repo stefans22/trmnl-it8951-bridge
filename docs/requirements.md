@@ -86,6 +86,7 @@ flowchart LR
 | FR-23 | `GET /` serves a small, dependency-free HTML status page that shows the current image and the status data, plus buttons for the manual actions (FR-19). |
 | FR-24 | Logs are written to stdout in a structured, line-oriented format with a configurable level. |
 | FR-25 | For debugging, the last *N* received images can optionally be kept unchanged in the data directory (configurable, default off). |
+| FR-26 | Optionally (default off), the service connects to an MQTT broker and appears in Home Assistant via MQTT discovery as a device with status, problem, last update, source and current image entities, and buttons for the manual actions (FR-19). A broker outage doesn't affect `/health` ([ADR 0015](adr/0015-mqtt-home-assistant.md)). |
 
 ### 4.4 Configuration
 
@@ -105,7 +106,7 @@ flowchart LR
 | NFR-4 | **Panel care:** the VCOM is always applied. A full refresh cadence prevents ghosting buildup. The panel is cleared on shutdown. |
 | NFR-5 | **Security:** runs as a non-root user with only the SPI and GPIO devices mapped (no `--privileged`). Push bodies are limited in size (default 10 MB). |
 | NFR-6 | **Quality gates:** linting, type checking and unit tests run in CI on every push and PR. Everything except the low-level SPI/GPIO access is testable without hardware. |
-| NFR-7 | **Build:** CI builds the `linux/arm64` image, pushes it to GHCR as `latest` on every push to `main` ([ADR 0014](adr/0014-image-tags.md)) and as `X.Y.Z`/`X.Y`/`X` when that push cuts a release ([ADR 0016](adr/0016-semantic-release.md)). PRs build but don't push; other branches run CI only through PRs. |
+| NFR-7 | **Build:** CI builds the `linux/arm64` image, pushes it to GHCR as `latest` on every push to `main` ([ADR 0014](adr/0014-image-tags.md)) and as `X.Y.Z`/`X.Y`/`X` when that push cuts a release ([ADR 0016](adr/0016-semantic-release.md)). PRs from this repository push `pr-N`, fork PRs only build ([ADR 0017](adr/0017-pr-images.md)); other branches run CI only through PRs. |
 | NFR-8 | **Documentation:** README (overview, host setup, quick start), `docs/requirements.md`, `docs/design.md`, `docs/configuration.md` (generated or kept in sync with the config model), and an API reference. |
 
 ## 6. Out of scope

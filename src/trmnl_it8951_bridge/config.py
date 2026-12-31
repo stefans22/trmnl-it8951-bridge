@@ -81,6 +81,32 @@ class PullConfig(_Section):
         return self
 
 
+class MqttConfig(_Section):
+    """MQTT client with Home Assistant discovery (ADR 0015)."""
+
+    enabled: bool = False
+    host: str | None = None
+    port: int = Field(default=1883, ge=1, le=65535)
+    username: str | None = None
+    password: SecretStr | None = None
+    tls: bool = False
+    # HA discovery only accepts these characters in ids.
+    device_id: str = Field(default="trmnl_it8951_bridge", pattern=r"^[A-Za-z0-9_-]+$")
+    base_topic: str | None = None
+    discovery_prefix: str = "homeassistant"
+    publish_interval_s: float = Field(default=2.0, gt=0)
+
+    @model_validator(mode="after")
+    def _host_required_when_enabled(self) -> Self:
+        if self.enabled and not self.host:
+            raise ValueError("mqtt.host is required when mqtt.enabled is true")
+        return self
+
+    @property
+    def base(self) -> str:
+        return (self.base_topic or f"trmnl-it8951-bridge/{self.device_id}").rstrip("/")
+
+
 class ServerConfig(_Section):
     host: str = "0.0.0.0"  # noqa: S104 - binding all interfaces is intended (trusted network)
     port: int = Field(default=8080, ge=1, le=65535)
@@ -109,6 +135,7 @@ class Settings(BaseSettings):
     display: DisplayConfig = Field(default_factory=DisplayConfig)
     push: PushConfig = Field(default_factory=PushConfig)
     pull: PullConfig = Field(default_factory=PullConfig)
+    mqtt: MqttConfig = Field(default_factory=MqttConfig)
     server: ServerConfig = Field(default_factory=ServerConfig)
     storage: StorageConfig = Field(default_factory=StorageConfig)
     log: LogConfig = Field(default_factory=LogConfig)

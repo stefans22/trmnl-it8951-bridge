@@ -24,6 +24,10 @@ services:
     environment:
       EPD_PANEL__VCOM: "-1.87"
       # EPD_PUSH__TOKEN: change-me
+      # EPD_MQTT__ENABLED: "true"     # Home Assistant via MQTT, see README
+      # EPD_MQTT__HOST: homeassistant.local
+      # EPD_MQTT__USERNAME: trmnl-bridge
+      # EPD_MQTT__PASSWORD: change-me
 
 volumes:
   display-data:
