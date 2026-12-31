@@ -118,7 +118,7 @@ def discovery_payload(cfg: MqttConfig, version: str = __version__) -> dict[str, 
     return {
         "device": {
             "identifiers": [cfg.device_id],
-            "name": "TRMNL e-paper display",
+            "name": "E-paper display",
             "model": "IT8951 e-paper bridge",
             "sw_version": version,
         },
