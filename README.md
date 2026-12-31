@@ -89,7 +89,7 @@ On the Pi, in an empty directory:
 
 ## Home Assistant via MQTT
 
-Optional. With a broker such as the Mosquitto add-on, the bridge shows up in Home Assistant as a device with:
+Optional, needs Home Assistant 2024.11 or newer (tested with 2026.12.4). With a broker such as the Mosquitto add-on, the bridge shows up in Home Assistant as a device with:
 status, problem, last update, source and current image entities, diagnostics (partial updates since the last full refresh, last error), and *Full refresh* and *Clear* buttons. No YAML is needed in Home Assistant.
 
 1. In Home Assistant, create a user for the bridge (Settings → People → Users; the Mosquitto add-on accepts Home Assistant users), or add one in the Mosquitto add-on's `logins`.

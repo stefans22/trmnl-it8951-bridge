@@ -80,7 +80,7 @@ All entities share `availability_topic` = `<base>/availability`.
 - **Security:** MQTT commands bypass `push.token`. Anyone who can publish to `<base>/cmd/#` can refresh or clear the panel, even when `push.token` protects `/api/refresh` and `/api/clear`. The broker's credentials and ACLs are the trust boundary for this path; the docs say so. The commands can't change images or config, so the worst case is a blank or flickering panel until the next frame.
 - New runtime dependency `aiomqtt` (pulls in `paho-mqtt`).
 - The `image` entity sends the full PNG over the broker on each new frame (tens of KB for a 4-bit grayscale dashboard). Fine for a frame every few minutes.
-- Device-based discovery needs a Home Assistant release from late 2024 or newer; the exact minimum version goes into the README after the manual check.
+- Device-based discovery needs Home Assistant 2024.11 or newer. Manually checked with 2026.12.4.
 - Not included: setting config from HA (rotation, refresh cadence), pushing images over MQTT, a "pull now" button. They can be added later as extra command topics.
 
 ## Implementation plan
