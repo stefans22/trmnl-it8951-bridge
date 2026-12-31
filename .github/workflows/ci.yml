@@ -86,6 +86,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      # main, or a PR from a branch of this repository. Never fork PRs: their code isn't trusted (ADR 0017).
+      PUBLISH: ${{ github.ref == 'refs/heads/main' || github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,7 +102,7 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           flavor: latest=false
           # main -> latest (ADR 0014), releases -> X.Y.Z, X.Y, X (ADR 0016);
-          # PR images are built as pr-N but never pushed.
+          # PR images are tagged pr-N and pushed for PRs from this repository only.
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=semver,pattern={{version}},value=${{ needs.release.outputs.tag }},enable=${{ needs.release.outputs.tag != '' }}
@@ -109,7 +112,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=trmnl-it8951-bridge
       - uses: docker/login-action@v3
-        if: github.ref == 'refs/heads/main'
+        if: env.PUBLISH == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -118,7 +121,7 @@ jobs:
         with:
           context: .
           platforms: linux/arm64
-          push: ${{ github.ref == 'refs/heads/main' }}
+          push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

@@ -411,7 +411,8 @@ flowchart LR
     U --> REL
     REL --> B["build linux/arm64<br/>buildx (native arm64 runner,<br/>QEMU fallback)"]
     B -->|"main: latest<br/>release: X.Y.Z, X.Y, X"| R[(ghcr.io/stefans22/trmnl-it8951-bridge)]
-    B -.->|PR: build only| X[no push]
+    B -->|"PR from this repo: pr-N"| R
+    B -.->|fork PR: build only| X[no push]
 ```
 
 - Login with `GITHUB_TOKEN` (`permissions: packages: write`). Tags come from `docker/metadata-action`. Image labels link to the repo (`org.opencontainers.image.source`).
